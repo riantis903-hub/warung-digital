@@ -9,41 +9,60 @@
 
         @include('partials.flash')
 
-        <form action="{{ route('pesan.store') }}" method="POST" novalidate class="card card-body shadow-sm">
+        <form action="{{ route('pesan.store') }}" method="POST" class="card card-body shadow-sm">
             @csrf
 
             <div class="mb-3">
                 <label for="nama" class="form-label">Nama Pemesan</label>
                 <input type="text" id="nama" name="nama" value="{{ old('nama') }}"
-                       class="form-control @error('nama') is-invalid @enderror">
+                       class="form-control @error('nama') is-invalid @enderror" required>
                 @error('nama') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
 
             <div class="mb-3">
-                <label for="email" class="form-label">Email</label>
-                <input type="email" id="email" name="email" value="{{ old('email') }}"
-                       class="form-control @error('email') is-invalid @enderror">
-                @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                <label for="no_telepon" class="form-label">Nomor Telepon</label>
+                <input type="tel" id="no_telepon" name="no_telepon" value="{{ old('no_telepon') }}"
+                       class="form-control @error('no_telepon') is-invalid @enderror"
+                       placeholder="Contoh: 081234567890" required>
+                @error('no_telepon') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
 
-            <div class="row">
-                <div class="col-md-8 mb-3">
-                    <label for="menu" class="form-label">Menu</label>
-                    <select id="menu" name="menu" class="form-select @error('menu') is-invalid @enderror">
-                        <option value="">-- Pilih menu --</option>
-                        @foreach ($daftarMenu as $m)
-                            <option value="{{ $m }}" @selected(old('menu', request('menu')) == $m)>{{ $m }}</option>
-                        @endforeach
-                    </select>
-                    @error('menu') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            <div class="mb-3">
+                <label class="form-label">Pilih Menu (bisa lebih dari 1)</label>
+                <div class="border rounded p-3 @error('menu') border-danger @enderror">
+                    @foreach ($daftarMenu as $m)
+                        @php
+                            $checked = in_array($m, old('menu', request('menu') ? [request('menu')] : []));
+                        @endphp
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="menu[]"
+                                       value="{{ $m }}" id="menu_{{ $loop->index }}"
+                                       @checked($checked)>
+                                <label class="form-check-label" for="menu_{{ $loop->index }}">
+                                    {{ $m }}
+                                </label>
+                            </div>
+                            <input type="number" name="jumlah[{{ $m }}]"
+                                   value="{{ old("jumlah.$m", 1) }}" min="1"
+                                   class="form-control form-control-sm" style="width: 75px;">
+                        </div>
+                    @endforeach
                 </div>
+                @error('menu') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+            </div>
 
-                <div class="col-md-4 mb-3">
-                    <label for="jumlah" class="form-label">Jumlah</label>
-                    <input type="number" id="jumlah" name="jumlah" value="{{ old('jumlah', 1) }}" min="1" max="20"
-                           class="form-control @error('jumlah') is-invalid @enderror">
-                    @error('jumlah') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                </div>
+            <div class="mb-3">
+                <label for="metode_pembayaran" class="form-label">Metode Pembayaran</label>
+                <select name="metode_pembayaran" id="metode_pembayaran"
+                        class="form-select @error('metode_pembayaran') is-invalid @enderror" required>
+                    <option value="">-- Pilih metode pembayaran --</option>
+                    <option value="Tunai (COD)" @selected(old('metode_pembayaran') == 'Tunai (COD)')>Tunai / Bayar di Tempat (COD)</option>
+                    <option value="E-Wallet (DANA/OVO/GoPay)" @selected(old('metode_pembayaran') == 'E-Wallet (DANA/OVO/GoPay)')>E-Wallet (DANA / OVO / GoPay)</option>
+                    <option value="QRIS" @selected(old('metode_pembayaran') == 'QRIS')>QRIS</option>
+                    <option value="Transfer Bank" @selected(old('metode_pembayaran') == 'Transfer Bank')>Transfer Bank</option>
+                </select>
+                @error('metode_pembayaran') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
 
             <div class="mb-3">
